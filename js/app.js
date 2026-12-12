@@ -94,16 +94,25 @@ function render() {
     html = '<p class="empty">No listings match that search.</p>';
   } else {
     html = '<div class="grid">';
-    for (i = 0; i < shown.length; i++) {
-      var item = shown[i];
-      html += '<button type="button" class="card" data-id="' + paganoEsc(item.id) + '">' +
-        '<span class="photo"><img src="' + paganoEsc(item.image) + '" alt=""></span>' +
-        '<span class="info"><h2>' + paganoEsc(item.title) + "</h2>" +
-        '<p class="price">' + paganoMoney(item.priceCents) + "</p></span></button>";
-    }
+    for (i = 0; i < shown.length; i++) html += cardHtml(shown[i]);
     html += "</div>";
   }
   document.getElementById("catalog").innerHTML = html;
+
+  var featured = all.filter(function (item) { return item.category === "ceramics"; }).slice(0, 4);
+  var band = document.getElementById("featured-band");
+  if (band) band.classList.toggle("hidden", featured.length === 0);
+  var feat = "";
+  for (i = 0; i < featured.length; i++) feat += cardHtml(featured[i]);
+  var featuredRoot = document.getElementById("featured");
+  if (featuredRoot) featuredRoot.innerHTML = feat;
+}
+
+function cardHtml(item) {
+  return '<button type="button" class="card" data-id="' + paganoEsc(item.id) + '">' +
+    '<span class="photo"><img src="' + paganoEsc(item.image) + '" alt=""></span>' +
+    '<span class="info"><h2>' + paganoEsc(item.title) + "</h2>" +
+    '<p class="price">' + paganoMoney(item.priceCents) + "</p></span></button>";
 }
 
 function openListing(id) {
@@ -385,6 +394,87 @@ function showConfirmation(order) {
   document.getElementById("done-order").onclick = closeModal;
 }
 
+var STAR = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path fill="#c6a15b" d="M10 1.6l2.3 5.4 5.8.5-4.4 3.8 1.4 5.6L10 14.1 5 17l1.4-5.6L2 7.5l5.8-.5z"></path></svg>';
+
+var REVIEWS = [
+  ["Adam", "https://www.etsy.com/people/hrompmc5", "Jul 25, 2025", "Always amazing doing business. Will be ordering again and again.", "Witches on stump Unpainted with Blank signs", "https://www.etsy.com/listing/939456144/witches-on-stump-unpainted-with-blank"],
+  ["Sherry", "https://www.etsy.com/people/sherryd74", "Jul 17, 2025", "This is such a unique and beautiful piece. Arrived in perfect condition. Awesome shop.", "Ornaments Basket Tree", "https://www.etsy.com/listing/1880433473/ornaments-basket-tree-no-stars-please"],
+  ["Sherry", "https://www.etsy.com/people/sherryd74", "Jul 17, 2025", "Such a cool ornament lantern. Very well packaged and beautifully made. Highly recommend this shop.", "Lighted Christmas Ball Ornament", "https://www.etsy.com/listing/1866897412/lighted-christmas-ball-ornament-please"],
+  ["Chad", "https://www.etsy.com/people/ndkswu5fr3gz31cf", "Jul 2, 2025", "And yet again, time after time, Paganos provides the best molded, cleaned and shipped products ready for paint. This one was no exception! Well done Dale!! Rita", "Ghost Village - Unpainted", "https://www.etsy.com/listing/1187873395/ghost-village-unpainted-speakhearsee", "Dale", "Jul 3, 2025", "BEAUTIFUL as usual!!"],
+  ["Chad", "https://www.etsy.com/people/ndkswu5fr3gz31cf", "Jun 26, 2025", "And once again, Paganos comes thru with another awesome molded and cleaned bisque set. Absolutely love their work and always a joy to paint and finish. Thanks Dale and Dick, you two are the BEST! Rita", "Haunted House Village", "https://www.etsy.com/listing/1011587167/haunted-house-village-with-monsters-and"],
+  ["Bridget", "https://www.etsy.com/people/bridgetdamratoski", "Jun 21, 2025", "Talked on phone about other bisque they offered and was very pleased with the selection and the kindness from the owner. Thank you, Bridget", "Christmas Angel Pair", "https://www.etsy.com/listing/1862687144/christmas-angel-pair-please-read"],
+  ["dmd16501", "https://www.etsy.com/people/dmd16501", "Jun 20, 2025", "Very well packaged. Exactly as pictured", "Gnome with pipe TL713 12\" - Unpainted", "https://www.etsy.com/listing/1005511514/gnome-with-pipe-tl713-12-unpainted"],
+  ["Chad", "https://www.etsy.com/people/ndkswu5fr3gz31cf", "Jun 13, 2025", "Dale and Team Paganos always excellent in mold, prep and timely shipment. So great to work with and painting the pieces is a joy! Rita", "Bunny Family with Hutch Door - Unpainted", "https://www.etsy.com/listing/1381962349/bunny-family-with-hutch-door-unpainted"]
+];
+
+var FAQS = [
+  ["Custom and personalized orders", "A lot of items can be modified to customers requests."],
+  ["Wholesale availability", "Ceramic studios receive total order discount with proof of business."],
+  ["How long until I receive my items?", "Because all pieces are custom made unless stated as “ready to ship” take about 4-6weeks during normal times. OCTOBER,NOVEMBER,DECEMBER SHIPPING TIME IS EXTENDED 4-8 weeks minimum"],
+  ["Is there a minimum order?", "No minimum orders"],
+  ["Will my order arrive in time for Christmas?", "You must order prior to November 1 - as shipping approximately 6 weeks at that time of year so will probably NOT receive in time for Christmas."],
+  ["What is shipping time normally?", "Shipping is 4-8 weeks depends on time of year. Large orders and items containing numerous pieces or multiple pieces in a set, please count on 6 weeks."]
+];
+
+function renderHome() {
+  var stars = '<span class="stars" aria-label="5 stars">' + STAR + STAR + STAR + STAR + STAR + "</span>";
+  var html = "";
+  var i;
+  for (i = 0; i < REVIEWS.length; i++) {
+    var review = REVIEWS[i];
+    html += '<article class="review"><div class="review-top"><a class="reviewer" href="' + review[1] + '" target="_blank" rel="noopener noreferrer">' + paganoEsc(review[0]) + "</a>" + stars + "<time>" + paganoEsc(review[2]) + "</time></div>" +
+      "<p>" + paganoEsc(review[3]) + "</p>" +
+      '<a class="review-item" href="' + review[5] + '" target="_blank" rel="noopener noreferrer">' + paganoEsc(review[4]) + "</a>";
+    if (review[6]) {
+      html += '<p class="reply"><strong>' + paganoEsc(review[6]) + "</strong> · " + paganoEsc(review[7]) + "<br>" + paganoEsc(review[8]) + "</p>";
+    }
+    html += "</article>";
+  }
+  document.getElementById("reviews").innerHTML = html;
+  var faq = "";
+  for (i = 0; i < FAQS.length; i++) {
+    var open = i === 0;
+    faq += '<div class="faq-row' + (open ? " open" : "") + '"><h3><button type="button" class="faq-q" aria-expanded="' + (open ? "true" : "false") + '" aria-controls="faq-panel-' + i + '" id="faq-btn-' + i + '"><span>' + paganoEsc(FAQS[i][0]) + '</span><span class="faq-icon" aria-hidden="true">' + (open ? "−" : "+") + "</span></button></h3>" +
+      '<div class="faq-panel" id="faq-panel-' + i + '" role="region" aria-labelledby="faq-btn-' + i + '"><div><p>' + paganoEsc(FAQS[i][1]) + "</p></div></div></div>";
+  }
+  document.getElementById("faq-list").innerHTML = faq;
+}
+
+function currentView() {
+  var hash = (location.hash || "#home").toLowerCase();
+  if (hash === "#molds") return "molds";
+  if (hash === "#shop") return "shop";
+  if (hash === "#about") return "about";
+  if (hash === "#contact") return "contact";
+  return "home";
+}
+
+function setShown(id, on) {
+  var el = document.getElementById(id);
+  if (el) el.classList.toggle("hidden", !on);
+}
+
+function applyRoute() {
+  var view = currentView();
+  if (view === "molds") shopTab = "molds";
+  else if (view === "shop" && shopTab === "molds") shopTab = "all";
+  var shopOn = view === "shop" || view === "molds";
+  setShown("home", view === "home");
+  setShown("shop", shopOn);
+  setShown("flourish", shopOn);
+  setShown("about", shopOn || view === "about");
+  setShown("contact", shopOn || view === "about" || view === "contact");
+  var links = document.querySelectorAll("[data-nav]");
+  var i;
+  for (i = 0; i < links.length; i++) {
+    links[i].classList.toggle("nav-on", links[i].getAttribute("data-nav") === view);
+  }
+  if (view === "about" || view === "contact") {
+    var target = document.getElementById(view);
+    if (target) target.scrollIntoView();
+  }
+}
+
 function boot() {
   loadCart();
   var params = {};
@@ -394,8 +484,13 @@ function boot() {
     var pair = search[i].split("=");
     if (pair[0]) params[pair[0]] = decodeURIComponent(pair[1] || "");
   }
-  if (params.tab === "molds") shopTab = "molds";
-  if (params.tab === "ceramics") shopTab = "ceramics";
+  if (params.tab === "molds" || params.category === "molds") shopTab = "molds";
+  if (params.tab === "ceramics" || params.category === "ceramics") shopTab = "ceramics";
+  if (!location.hash && (params.tab || params.category || params.listing)) {
+    location.hash = shopTab === "molds" ? "#molds" : "#shop";
+  }
+  renderHome();
+  applyRoute();
   render();
   if (params.listing) openListing(params.listing);
 
@@ -412,13 +507,48 @@ function boot() {
   for (i = 0; i < tabButtons.length; i++) {
     tabButtons[i].onclick = function () {
       shopTab = this.getAttribute("data-tab");
-      render();
+      var next = shopTab === "molds" ? "#molds" : "#shop";
+      if (location.hash !== next) location.hash = next;
+      else render();
     };
   }
-  document.getElementById("nav-molds").onclick = function () { shopTab = "molds"; render(); };
-  document.getElementById("nav-molds-m").onclick = function () { shopTab = "molds"; render(); document.getElementById("mobile-nav").className = "wrap hidden"; };
-  document.getElementById("nav-shop").onclick = function () { shopTab = "all"; render(); };
-  document.getElementById("nav-shop-m").onclick = function () { shopTab = "all"; render(); document.getElementById("mobile-nav").className = "wrap hidden"; };
+  document.getElementById("nav-molds").onclick = function () { shopTab = "molds"; };
+  document.getElementById("nav-molds-m").onclick = function () { shopTab = "molds"; document.getElementById("mobile-nav").className = "wrap hidden"; };
+  document.getElementById("nav-shop").onclick = function () { shopTab = "all"; };
+  document.getElementById("nav-shop-m").onclick = function () { shopTab = "all"; document.getElementById("mobile-nav").className = "wrap hidden"; };
+  document.getElementById("shop-ceramics").onclick = function () { shopTab = "all"; };
+  document.getElementById("view-ceramics").onclick = function () { shopTab = "ceramics"; };
+  document.getElementById("featured").onclick = function (event) {
+    var card = event.target.closest ? event.target.closest("[data-id]") : null;
+    if (!card) return;
+    openListing(card.getAttribute("data-id"));
+  };
+  document.getElementById("faq-list").onclick = function (event) {
+    var button = event.target.closest ? event.target.closest(".faq-q") : null;
+    if (!button) return;
+    var row = button.closest(".faq-row");
+    var wasOpen = row.classList.contains("open");
+    var rows = document.querySelectorAll(".faq-row");
+    var n;
+    for (n = 0; n < rows.length; n++) {
+      rows[n].classList.remove("open");
+      var q = rows[n].querySelector(".faq-q");
+      q.setAttribute("aria-expanded", "false");
+      q.querySelector(".faq-icon").textContent = "+";
+    }
+    if (!wasOpen) {
+      row.classList.add("open");
+      button.setAttribute("aria-expanded", "true");
+      button.querySelector(".faq-icon").textContent = "−";
+    }
+  };
+  var mobileLinks = document.querySelectorAll("#mobile-nav a");
+  for (i = 0; i < mobileLinks.length; i++) {
+    mobileLinks[i].addEventListener("click", function () {
+      document.getElementById("mobile-nav").className = "wrap hidden";
+    });
+  }
+  window.addEventListener("hashchange", function () { applyRoute(); render(); });
   document.getElementById("open-cart").onclick = openCart;
   document.getElementById("open-cart-m").onclick = function () { document.getElementById("mobile-nav").className = "wrap hidden"; openCart(); };
   document.getElementById("menu-btn").onclick = function () {
